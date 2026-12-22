@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b0f">
+  <meta name="robots" content="noindex,nofollow"><title>NNC.CREATIVE — Admin</title>
+  <link rel="icon" type="image/jpeg" href="assets/nnc-logo.jpg"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-header"><a class="admin-brand" href="index.html"><img src="assets/nnc-logo.jpg" alt="NNC logo"><span>NNC<span>.</span>CREATIVE <small>ADMIN STUDIO</small></span></a><a class="back-link" href="index.html">← Back to website</a></header>
+  <main class="admin-wrap">
+    <section class="login-panel panel" id="loginPanel">
+      <div class="panel-kicker">PRIVATE WORKSPACE</div><h1>Admin <span>access.</span></h1><p class="muted">Sign in with the admin email and password created in your Supabase project.</p>
+      <form id="loginForm" class="admin-form"><label>Email address<input type="email" id="loginEmail" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Your password"></label><button class="admin-button primary" type="submit">Sign in <span>↗</span></button><p class="form-message" id="loginMessage" role="status"></p></form>
+      <p class="tiny-note">Admin accounts are added from Supabase, not from this public page.</p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-heading"><div><div class="panel-kicker">NNC.CREATIVE / CONTROL ROOM</div><h1>Manage your <span>work.</span></h1><p class="muted">Add projects here. Published projects appear on your public portfolio automatically.</p></div><button class="admin-button secondary" id="logoutButton">Sign out ↗</button></div>
+      <div class="dashboard-stats"><div class="stat-panel"><strong id="totalCount">0</strong><span>TOTAL PROJECTS</span></div><div class="stat-panel"><strong id="publishedCount">0</strong><span>PUBLISHED</span></div><div class="stat-panel"><strong id="featuredCount">0</strong><span>FEATURED</span></div></div>
+      <div class="dashboard-grid">
+        <section class="panel editor-panel"><div class="panel-title-row"><div><div class="panel-kicker">PROJECT MANAGER</div><h2 id="editorTitle">Add a project</h2></div><button class="text-button" id="resetFormButton" type="button">Reset form</button></div>
+          <form id="projectForm" class="admin-form">
+            <input type="hidden" id="projectId"><input type="hidden" id="existingMediaPath">
+            <label>Project title<input id="projectTitle" maxlength="120" required placeholder="e.g. EWARA — Solid Perfume Campaign"></label>
+            <div class="form-row"><label>Category<select id="projectCategory"><option value="">Choose category</option></select></label><label>Client / brand<input id="clientName" maxlength="120" placeholder="e.g. EWARA"></label></div>
+            <label>Short description<textarea id="projectDescription" rows="3" maxlength="1200" placeholder="What was the project about?"></textarea></label>
+            <label>Project details<textarea id="projectDetails" rows="4" maxlength="4000" placeholder="Your role, creative direction, tools used, deliverables, outcome..."></textarea></label>
+            <label>Project image or video <span class="optional">(max 50 MB)</span><input type="file" id="projectFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="help-text" id="fileHelp">Images and MP4 / WebM / MOV videos are supported. Choose a new file to replace the current media.</small></label>
+            <div class="checkbox-row"><label class="check-label"><input type="checkbox" id="isFeatured"> Featured project</label><label class="check-label"><input type="checkbox" id="isPublished" checked> Publish on website</label></div>
+            <button class="admin-button primary" id="saveProjectButton" type="submit">Save project <span>↗</span></button><p class="form-message" id="projectMessage" role="status"></p>
+          </form>
+        </section>
+        <section class="panel category-panel"><div class="panel-kicker">ORGANISE YOUR WORK</div><h2>Categories</h2><form id="categoryForm" class="category-form"><input id="newCategoryName" maxlength="50" required placeholder="New category name"><button class="admin-button secondary" type="submit">Add</button></form><div id="categoryList" class="category-list"></div><p class="help-text">Deleting a category keeps its projects; those projects become uncategorised.</p></section>
+      </div>
+      <section class="panel projects-panel"><div class="panel-title-row"><div><div class="panel-kicker">YOUR CONTENT</div><h2>All projects</h2></div><button class="text-button" id="refreshButton" type="button">↻ Refresh</button></div><div id="adminProjectList" class="admin-project-list"><p class="muted">Loading projects...</p></div></section>
+    </section>
+    <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="config.js"></script><script type="module" src="admin.js"></script>
+</body>
+</html>
