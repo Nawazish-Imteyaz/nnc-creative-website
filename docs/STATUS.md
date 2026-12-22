@@ -10,6 +10,7 @@ Last updated: 2026-12-22
 ## Decisions
 - 2026-12-22: Claude leads development and design.
 - 2026-12-22: Site files moved to `public/` so docs and SQL are not deployed.
+- 2026-12-22: GitHub Pages deploys only `public/` through `.github/workflows/pages.yml`. Pages source must be set to "GitHub Actions"; branch mode gives a 404 at the root and exposes docs. GitHub Pages ignores `_headers`.
 - 2026-12-22: Keep plain HTML/CSS/JS; the site is small and needs no framework.
 
 ## Fixed
