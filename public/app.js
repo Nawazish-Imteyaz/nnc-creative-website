@@ -1,133 +1,167 @@
 const config = window.NNC_CONFIG || {};
+const $ = id => document.getElementById(id);
 const isConfigured = Boolean(config.SUPABASE_URL && config.SUPABASE_ANON_KEY && !config.SUPABASE_URL.includes('YOUR_') && !config.SUPABASE_ANON_KEY.includes('YOUR_'));
-const supabaseModule = isConfigured ? await import('https://esm.sh/@supabase/supabase-js@2.49.1') : null;
-const supabase = supabaseModule ? supabaseModule.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY) : null;
-const projectGrid = document.getElementById('projectGrid');
-const filtersRoot = document.getElementById('categoryFilters');
-const projectCount = document.getElementById('projectCount');
-const dialog = document.getElementById('projectDialog');
-const dialogContent = document.getElementById('dialogContent');
+const instagramUrl = config.INSTAGRAM_URL || 'https://www.instagram.com/nnc.creative/';
+const whatsapp = String(config.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+const emailValue = String(config.CONTACT_EMAIL || '').trim();
+const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue) ? emailValue : '';
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let allProjects = [];
 let activeCategory = 'all';
 
-const esc = (value = '') => String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-const toast = (message) => {
-  const el = document.getElementById('siteToast');
-  el.textContent = message;
-  el.classList.add('show');
-  window.setTimeout(() => el.classList.remove('show'), 2600);
-};
+const esc = (value = '') => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 
-function setupContactLinks() {
-  const instagram = config.INSTAGRAM_URL || 'https://www.instagram.com/nnc.creative/';
-  document.querySelectorAll('a[href="https://www.instagram.com/nnc.creative/"]').forEach(link => link.href = instagram);
-  const whatsapp = String(config.WHATSAPP_NUMBER || '').replace(/\D/g, '');
-  if (whatsapp) {
-    const link = document.getElementById('whatsappLink');
-    link.href = `https://wa.me/${whatsapp}`;
-    link.hidden = false;
-  }
-  const email = String(config.CONTACT_EMAIL || '').trim();
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    const link = document.getElementById('emailLink');
-    link.href = `mailto:${email}`;
-    link.hidden = false;
-  }
+/* Portfolio */
+function preview(project) {
+  const url = esc(project.media_url);
+  return project.media_type === 'video'
+    ? `<div class="project-media"><video src="${url}#t=0.1" muted playsinline preload="metadata"></video><span class="video-tag">Video</span></div>`
+    : `<div class="project-media"><img src="${url}" alt="" loading="lazy" decoding="async"></div>`;
 }
+const categoryOf = project => project.category?.name || 'Creative';
 
-function projectMedia(project, className = '') {
-  const url = esc(project.media_url || '');
-  if (project.media_type === 'video') return `<video class="${className}" src="${url}" controls playsinline preload="metadata"></video>`;
-  return `<img class="${className}" src="${url}" alt="${esc(project.title)}" loading="lazy">`;
+function showEmpty(title, text) {
+  $('projectGrid').innerHTML = `<div class="empty-state"><div><h3>${esc(title)}</h3><p>${esc(text)}</p></div><a class="button" href="${esc(instagramUrl)}" target="_blank" rel="noopener noreferrer">View work on Instagram</a></div>`;
 }
-
 function renderFilters(categories) {
-  const names = ['all', ...categories.map(category => category.name)];
-  filtersRoot.innerHTML = names.map(name => `<button class="filter-button${name === activeCategory ? ' active' : ''}" data-category="${esc(name)}">${name === 'all' ? 'All work' : esc(name)}</button>`).join('');
+  const used = new Set(allProjects.map(project => project.category?.name).filter(Boolean));
+  const names = categories.map(category => category.name).filter(name => used.has(name));
+  $('categoryFilters').hidden = names.length < 2;
+  $('categoryFilters').innerHTML = ['all', ...names].map(name => `<button type="button" class="filter-button${name === activeCategory ? ' active' : ''}" aria-pressed="${name === activeCategory}" data-category="${esc(name)}">${name === 'all' ? 'All work' : esc(name)}</button>`).join('');
 }
-
 function renderProjects() {
-  const filtered = activeCategory === 'all' ? allProjects : allProjects.filter(project => project.category?.name === activeCategory);
-  projectCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'PROJECT' : 'PROJECTS'}`;
-  if (!filtered.length) {
-    projectGrid.innerHTML = `<div class="empty-state"><strong>${allProjects.length ? 'No projects in this category yet.' : 'The portfolio is getting ready.'}</strong>${allProjects.length ? 'Choose another category to explore more work.' : 'New work will appear here as soon as it is published.'}</div>`;
-    return;
-  }
-  projectGrid.innerHTML = filtered.map(project => `
-    <article class="project-card" tabindex="0" role="button" aria-label="View ${esc(project.title)}" data-project-id="${esc(project.id)}">
-      <div class="project-media">${projectMedia(project)}</div>
-      <div class="project-meta"><h3>${esc(project.title)}</h3><span class="project-category">${esc(project.category?.name || 'Creative')}</span></div>
-      <div class="project-client">${project.client_name ? `FOR ${esc(project.client_name)}` : 'NNC.CREATIVE PROJECT'}</div>
+  const list = activeCategory === 'all' ? allProjects : allProjects.filter(project => project.category?.name === activeCategory);
+  $('projectCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'project' : 'projects'}` : '';
+  if (!list.length) return showEmpty('New projects are on the way', 'Until then, see recent designs and videos on Instagram.');
+  $('projectGrid').innerHTML = list.map(project => `
+    <article class="project-card${project.is_featured ? ' is-featured' : ''}" tabindex="0" role="button" aria-label="View project: ${esc(project.title)}" data-project-id="${esc(project.id)}">
+      ${preview(project)}
+      <h3>${esc(project.title)}</h3>
+      <p>${esc(categoryOf(project))}${project.client_name ? ` for ${esc(project.client_name)}` : ''}</p>
     </article>`).join('');
 }
-
-function openProject(project) {
-  const media = projectMedia(project, 'dialog-media');
-  dialogContent.innerHTML = `${media}<div class="dialog-body"><span class="project-category">${esc(project.category?.name || 'Creative')}</span><h2>${esc(project.title)}</h2>${project.client_name ? `<p><strong>Client / Brand:</strong> ${esc(project.client_name)}</p>` : ''}<p>${esc(project.description || '')}</p>${project.project_details ? `<p><strong>Project details</strong><br>${esc(project.project_details)}</p>` : ''}</div>`;
-  dialog.showModal();
+function renderCaseStudies() {
+  const cases = allProjects.filter(project => project.is_featured && project.project_details).slice(0, 3);
+  $('caseStudies').hidden = !cases.length;
+  $('caseList').innerHTML = cases.map(project => `
+    <article class="case-study">${preview(project)}<div><h3>${esc(project.title)}</h3><p>${esc(project.description || categoryOf(project))}</p><button class="button" type="button" data-project-id="${esc(project.id)}">Read case study</button></div></article>`).join('');
 }
-
+function openProject(id) {
+  const project = allProjects.find(item => item.id === id);
+  if (!project) return;
+  const url = esc(project.media_url);
+  const media = project.media_type === 'video'
+    ? `<video class="dialog-media" src="${url}" controls playsinline preload="metadata"></video>`
+    : `<img class="dialog-media" src="${url}" alt="${esc(project.title)}">`;
+  $('dialogContent').innerHTML = `${media}<div class="dialog-body"><h2 id="dialogTitle">${esc(project.title)}</h2><p>${esc(categoryOf(project))}${project.client_name ? ` for ${esc(project.client_name)}` : ''}</p>${project.description ? `<p>${esc(project.description)}</p>` : ''}${project.project_details ? `<h3>Project details</h3><p>${esc(project.project_details)}</p>` : ''}</div>`;
+  $('projectDialog').showModal();
+}
 async function loadPortfolio() {
-  if (!supabase) {
-    projectCount.textContent = 'PORTFOLIO PREVIEW';
-    projectGrid.innerHTML = `<div class="empty-state"><strong>Connect your portfolio database to go live.</strong>Follow the setup guide in the website ZIP. Instagram is already connected: <a href="${esc(config.INSTAGRAM_URL || 'https://www.instagram.com/nnc.creative/')}" target="_blank" rel="noopener noreferrer">@nnc.creative ↗</a></div>`;
-    filtersRoot.innerHTML = '<button class="filter-button active" data-category="all">All work</button>';
-    return;
-  }
+  if (!isConfigured) return renderProjects();
+  if (!window.supabase) throw new Error('Supabase library did not load');
+  const client = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
   const [categoryResult, projectResult] = await Promise.all([
-    supabase.from('categories').select('id,name,slug').order('name'),
-    supabase.from('projects').select('id,title,description,project_details,client_name,media_url,media_type,is_featured,sort_order,created_at,category:categories(name,slug)').eq('is_published', true).order('is_featured', {ascending:false}).order('sort_order', {ascending:true}).order('created_at', {ascending:false})
+    client.from('categories').select('id,name,slug').order('name'),
+    client.from('projects').select('id,title,description,project_details,client_name,media_url,media_type,is_featured,sort_order,created_at,category:categories(name,slug)').eq('is_published', true).order('is_featured', {ascending:false}).order('sort_order', {ascending:true}).order('created_at', {ascending:false})
   ]);
-  if (categoryResult.error || projectResult.error) {
-    projectGrid.innerHTML = '<div class="empty-state"><strong>Portfolio could not be loaded.</strong>Please check the Supabase setup and database policies in the README.</div>';
-    projectCount.textContent = 'CONNECTION ISSUE';
-    return;
-  }
+  if (categoryResult.error || projectResult.error) throw categoryResult.error || projectResult.error;
   allProjects = projectResult.data || [];
   renderFilters(categoryResult.data || []);
   renderProjects();
+  renderCaseStudies();
 }
 
-filtersRoot.addEventListener('click', event => {
+$('categoryFilters').addEventListener('click', event => {
   const button = event.target.closest('[data-category]');
   if (!button) return;
   activeCategory = button.dataset.category;
-  filtersRoot.querySelectorAll('.filter-button').forEach(item => item.classList.toggle('active', item === button));
+  $('categoryFilters').querySelectorAll('button').forEach(item => {
+    item.classList.toggle('active', item === button);
+    item.setAttribute('aria-pressed', String(item === button));
+  });
   renderProjects();
 });
-projectGrid.addEventListener('click', event => {
-  if (event.target.closest('video,button,a')) return;
-  const card = event.target.closest('[data-project-id]');
-  if (!card) return;
-  const project = allProjects.find(item => item.id === card.dataset.projectId);
-  if (project) openProject(project);
+for (const root of [$('projectGrid'), $('caseList')]) root.addEventListener('click', event => {
+  const target = event.target.closest('[data-project-id]');
+  if (target) openProject(target.dataset.projectId);
 });
-projectGrid.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
+$('projectGrid').addEventListener('keydown', event => {
   const card = event.target.closest('[data-project-id]');
-  if (!card) return;
+  if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
-  const project = allProjects.find(item => item.id === card.dataset.projectId);
-  if (project) openProject(project);
+  openProject(card.dataset.projectId);
 });
-document.getElementById('dialogClose').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+$('dialogClose').addEventListener('click', () => $('projectDialog').close());
+$('projectDialog').addEventListener('click', event => { if (event.target === $('projectDialog')) $('projectDialog').close(); });
+$('projectDialog').addEventListener('close', () => { $('dialogContent').innerHTML = ''; });
 
-const menuToggle = document.getElementById('menuToggle');
-const mainNav = document.getElementById('mainNav');
-menuToggle.addEventListener('click', () => {
-  const opened = mainNav.classList.toggle('open');
-  menuToggle.setAttribute('aria-expanded', String(opened));
+/* Contact */
+document.querySelectorAll('[data-instagram]').forEach(link => { link.href = instagramUrl; });
+if (whatsapp) {
+  $('whatsappLink').href = $('whatsappFloat').href = `https://wa.me/${whatsapp}`;
+  $('whatsappItem').hidden = $('whatsappFloat').hidden = false;
+}
+if (email) {
+  $('emailLink').href = `mailto:${email}`;
+  $('emailText').textContent = email;
+  $('emailItem').hidden = false;
+}
+document.querySelectorAll('[data-service]').forEach(link => {
+  $('serviceSelect').add(new Option(link.dataset.service, link.dataset.service));
+  link.addEventListener('click', () => { $('serviceSelect').value = link.dataset.service; });
 });
-mainNav.addEventListener('click', event => {
-  if (event.target.closest('a')) {
-    mainNav.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
+$('serviceSelect').add(new Option('Something else', 'Something else'));
+$('enquirySubmit').textContent = whatsapp ? 'Continue on WhatsApp' : email ? 'Continue by email' : 'Copy message for Instagram';
+
+$('enquiryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const data = new FormData(event.target);
+  const text = `Hi NNC.CREATIVE, I'm ${data.get('name').trim()}.\nService: ${data.get('service')}\n\n${data.get('message').trim()}`;
+  const result = $('enquiryResult');
+  const showLink = (message, href, label) => {
+    result.innerHTML = `<p>${esc(message)}</p><a class="button" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  };
+  if (whatsapp) {
+    const href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`;
+    window.open(href, '_blank', 'noopener');
+    return showLink('Press send in WhatsApp to finish. If it did not open, use this button.', href, 'Open WhatsApp');
+  }
+  if (email) {
+    const href = `mailto:${email}?subject=${encodeURIComponent(`Project enquiry: ${data.get('service')}`)}&body=${encodeURIComponent(text)}`;
+    window.location.href = href;
+    return showLink('Press send in your email app to finish. If it did not open, use this button.', href, 'Open email');
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showLink('Message copied. Open the Instagram chat, paste it and press send.', 'https://ig.me/m/nnc.creative', 'Open Instagram chat');
+  } catch {
+    showLink('We could not copy your message. Please select and copy it from the form, then open Instagram.', 'https://ig.me/m/nnc.creative', 'Open Instagram chat');
   }
 });
-document.getElementById('year').textContent = new Date().getFullYear();
-setupContactLinks();
+
+/* Navigation and reveal */
+const setMenu = open => {
+  $('mainNav').classList.toggle('open', open);
+  $('menuToggle').setAttribute('aria-expanded', String(open));
+  $('menuToggle').textContent = open ? 'Close' : 'Menu';
+};
+$('menuToggle').addEventListener('click', () => setMenu(!$('mainNav').classList.contains('open')));
+$('mainNav').addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
+$('year').textContent = new Date().getFullYear();
+
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('js');
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('shown');
+    observer.unobserve(entry.target);
+  }), {rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('[data-reveal]').forEach(item => observer.observe(item));
+}
+
 loadPortfolio().catch(error => {
   console.error('NNC portfolio error:', error);
-  projectGrid.innerHTML = '<div class="empty-state"><strong>Something went wrong while loading projects.</strong>Please refresh the page or check your database configuration.</div>';
+  $('projectCount').textContent = '';
+  showEmpty('Projects could not load', 'Please refresh the page, or see recent work on Instagram.');
 });

@@ -9,13 +9,15 @@ Portfolio and lead-generation site for NNC.CREATIVE, a creative digital studio i
 - `docs/SETUP_HINGLISH.md`: owner's setup guide (Supabase, GitHub, Cloudflare). Keep it in sync with structure or setup changes.
 
 ## Stack
-Plain HTML, CSS and JavaScript with no build step or package.json. Supabase provides the database, login and storage. Planned host: Cloudflare Pages, build command `exit 0`, output directory `public`.
+Plain HTML, CSS and JavaScript with no build step or package.json. Supabase provides the database, login and storage. Hosted on GitHub Pages (https://nawazish-imteyaz.github.io/nnc-creative-website/); Cloudflare Pages is the option for a private repo (output directory `public`).
 
 ## Layout
-- `public/`: the ONLY deployed folder; everything in it is world-readable
+- `public/`: the website; everything in it is world-readable
   - `index.html`, `styles.css`, `app.js`: public site
   - `admin.html`, `admin.css`, `admin.js`: admin panel
   - `config.js`: Supabase URL, public key and contact settings
+- `public/vendor/supabase.js`: official supabase-js 2.49.1 UMD build, unmodified
+- `index.html` (root): redirect to `public/`, needed only while GitHub Pages publishes the whole branch
 - `supabase/schema.sql`: tables, row-level security, storage bucket; written to be safe to re-run
 - `docs/`: internal knowledge, never deployed
 

@@ -54,8 +54,9 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 grant usage on schema public to anon, authenticated;
 grant select on public.categories to anon, authenticated;
-grant insert, update, delete on public.categories to authenticated;
-grant select, insert, update, delete on public.projects to anon, authenticated;
+revoke insert, update, delete on public.projects, public.categories from anon;
+grant select on public.projects to anon, authenticated;
+grant insert, update, delete on public.projects, public.categories to authenticated;
 grant select on public.admin_users to authenticated;
 
 alter table public.admin_users enable row level security;
@@ -102,8 +103,8 @@ on conflict (id) do update set
 
 drop policy if exists "Public can view portfolio media" on storage.objects;
 create policy "Public can view portfolio media"
-  on storage.objects for select to anon, authenticated
-  using (bucket_id = 'portfolio');
+  on storage.objects for select to authenticated
+  using (bucket_id = 'portfolio' and public.is_admin());
 drop policy if exists "Admins upload portfolio media" on storage.objects;
 create policy "Admins upload portfolio media"
   on storage.objects for insert to authenticated
@@ -122,7 +123,7 @@ insert into public.categories (name, slug) values
   ('Graphic Design', 'graphic-design'),
   ('Video Editing', 'video-editing'),
   ('Website Development', 'website-development'),
-  ('AI Creative', 'ai-creative'),
+  ('AI & AI Automation', 'ai-automation'),
   ('Social Media', 'social-media'),
   ('SEO', 'seo'),
   ('Digital Marketing', 'digital-marketing'),
@@ -135,3 +136,17 @@ on conflict (slug) do nothing;
 -- insert into public.admin_users (user_id)
 -- values ('00000000-0000-0000-0000-000000000000'::uuid)
 -- on conflict do nothing;
+
+-- Extra hardening (safe to run again)
+revoke all on public.admin_users from anon, authenticated;
+grant select on public.admin_users to authenticated;
+revoke truncate, references, trigger on public.projects, public.categories from anon, authenticated;
+alter table public.projects drop constraint if exists projects_safe_input;
+alter table public.projects add constraint projects_safe_input check (
+  media_url like 'https://%'
+  and char_length(coalesce(description,'')) <= 1200
+  and char_length(coalesce(project_details,'')) <= 4000
+  and char_length(coalesce(client_name,'')) <= 120
+);
+alter table public.categories drop constraint if exists categories_name_length;
+alter table public.categories add constraint categories_name_length check (char_length(name) between 1 and 50);

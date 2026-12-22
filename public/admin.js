@@ -1,8 +1,6 @@
-
 const config = window.NNC_CONFIG || {};
 const configured = Boolean(config.SUPABASE_URL && config.SUPABASE_ANON_KEY && !config.SUPABASE_URL.includes('YOUR_') && !config.SUPABASE_ANON_KEY.includes('YOUR_'));
-const supabaseModule = configured ? await import('https://esm.sh/@supabase/supabase-js@2.49.1') : null;
-const supabase = supabaseModule ? supabaseModule.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY) : null;
+const supabase = (configured && window.supabase) ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY) : null;
 const $ = id => document.getElementById(id);
 let currentUser = null;
 let categories = [];
@@ -181,8 +179,8 @@ $('projectForm').addEventListener('submit', async event => {
     recordSaved = true;
     if (newUpload && existing?.media_path) await removeMedia(existing.media_path);
     resetProjectForm();
-    await loadProjects();
     notify(id ? 'Project updated successfully.' : 'Project added successfully.');
+    await loadProjects().catch(() => setMessage('projectMessage','Saved. Press Refresh to update the list; do not add it again.',true));
   } catch (error) {
     if (newUpload?.path && !recordSaved) await removeMedia(newUpload.path);
     setMessage('projectMessage',error.message || 'Could not save project.',true);
@@ -198,8 +196,8 @@ $('categoryForm').addEventListener('submit', async event => {
   const { error } = await supabase.from('categories').insert({name,slug});
   if (error) return notify(error.message.includes('duplicate') ? 'A category with this name or slug already exists.' : error.message);
   $('newCategoryName').value = '';
-  await loadCategories();
   notify('Category added.');
+  await loadCategories().catch(error => notify(error.message));
 });
 $('categoryList').addEventListener('click', async event => {
   const button = event.target.closest('[data-delete-category]');

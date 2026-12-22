@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b0f">
+  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; media-src https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b0f">
   <meta name="robots" content="noindex,nofollow"><title>NNC.CREATIVE — Admin</title>
   <link rel="icon" type="image/jpeg" href="assets/nnc-logo.jpg"><link rel="stylesheet" href="admin.css">
 </head>
@@ -36,6 +36,6 @@
     </section>
     <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
   </main>
-  <script src="config.js"></script><script type="module" src="admin.js"></script>
+  <script src="vendor/supabase.js"></script><script src="config.js"></script><script type="module" src="admin.js"></script>
 </body>
 </html>

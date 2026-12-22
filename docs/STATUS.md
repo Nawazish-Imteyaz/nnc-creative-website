@@ -3,32 +3,25 @@
 Last updated: 2026-12-22
 
 ## Now
-- Code is in Git: https://github.com/Nawazish-Imteyaz/nnc-creative-website (branch `main`). Not live, never tested against a real Supabase project.
-- `public/config.js` still has placeholder Supabase values.
-- The repo is public for now; the owner plans to make it private later.
+- Live: https://nawazish-imteyaz.github.io/nnc-creative-website/ (repo `Nawazish-Imteyaz/nnc-creative-website`, branch `main`, public)
+- New design built from the owner's brief. Browser-tested with sample data at 375, 768 and 1366px.
+- Portfolio and admin need Supabase: `public/config.js` still has placeholders. Real login, upload and saving are untested.
 
 ## Decisions
-- 2026-12-22: Claude leads development and design.
-- 2026-12-22: Site files moved to `public/` so docs and SQL are not deployed.
-- 2026-12-22: GitHub Pages deploys only `public/` through `.github/workflows/pages.yml`. Pages source must be set to "GitHub Actions"; branch mode gives a 404 at the root and exposes docs. GitHub Pages ignores `_headers`.
-- 2026-12-22: Keep plain HTML/CSS/JS; the site is small and needs no framework.
+- Claude leads development and design.
+- Plain HTML/CSS/JS, no framework.
+- v2 zip merged: bundled Supabase library, stricter database permissions, security policy, safer admin saves.
+- Enquiry form uses WhatsApp, then email, then copy-for-Instagram, depending on `config.js`. It stores nothing.
+- GitHub Pages in "Deploy from a branch" mode publishes the whole repo, including docs. Root `index.html` redirects so the main address works. Setting Pages source to "GitHub Actions" publishes only `public/`; then the redirect can go.
+- GitHub Pages ignores `_headers`, so the security policy is also a meta tag in both pages. Keep them in sync.
+- Free GitHub Pages needs a public repo. Move to Cloudflare Pages before making it private.
 
-## Fixed
-- 2026-12-22: Editing a project erased its description and details (fields were not loaded).
-- 2026-12-22: Categories lacked explicit write grants for admins in `schema.sql`.
-- 2026-12-22: Removed a duplicate Supabase import from `admin.js`.
-
-## Roadmap
-1. **Launch:** Supabase project and admin user > `config.js` > Cloudflare Pages > test login, upload, edit, publish, delete
-2. **Content:** high-resolution logo, WhatsApp number, email, first 6-9 real projects
-3. **Design:** larger small text, phone layout review, stronger portfolio cards, WhatsApp as main contact button
-4. **Search and sharing:** absolute social preview image URL, canonical URL, sitemap (needs final domain)
-5. **Later:** enquiry form, shareable project pages, project ordering in admin (`sort_order` has no control yet)
+## Next
+1. Supabase: run `schema.sql`, create admin, fill `config.js`, test login, upload, edit, publish, delete
+2. WhatsApp number and email in `config.js`
+3. High-resolution logo (current one is 175px) and a proper social preview image
+4. First 6-9 real projects, with client permission
+5. Later: custom domain, sitemap, project ordering in admin, stored enquiries
 
 ## Needed from the owner
-- Repo switched to private when ready
-- WhatsApp number and contact email
-- Original logo file (SVG or large PNG)
-- Real projects with permission to show them
-- Custom domain, if any
-- Confirmation of the (assumed) items in `BRIEF.md`
+Supabase URL and publishable key; WhatsApp number; email; logo file; projects; experience and journey details for About.
