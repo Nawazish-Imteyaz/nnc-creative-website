@@ -132,7 +132,10 @@ $('enquiryForm').addEventListener('submit', async event => {
     return showLink('Press send in your email app to finish. If it did not open, use this button.', href, 'Open email');
   }
   try {
-    await navigator.clipboard.writeText(text);
+    await Promise.race([
+      navigator.clipboard.writeText(text),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Copy timed out')), 1200))
+    ]);
     showLink('Message copied. Open the Instagram chat, paste it and press send.', 'https://ig.me/m/nnc.creative', 'Open Instagram chat');
   } catch {
     showLink('We could not copy your message. Please select and copy it from the form, then open Instagram.', 'https://ig.me/m/nnc.creative', 'Open Instagram chat');
