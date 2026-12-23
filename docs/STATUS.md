@@ -19,7 +19,7 @@ Last updated: 2026-12-23
 
 ## Next
 1. Owner creates the admin login and adds the first projects
-2. Owner connects GitHub in Cloudflare (Workers Builds) so pushes deploy automatically; then the repo can go private
+2. Connect GitHub to the `nnc-creative` Worker (Settings > Builds, deploy command `npx wrangler deploy`), test a push, then make the repo private. Never import the repo as a new application: that creates a second Worker
 3. High-resolution logo, WhatsApp number, email, About details
 4. If a custom domain is bought, change the address in `public/index.html`, `public/robots.txt`, `public/sitemap.xml` and root `index.html`
 
