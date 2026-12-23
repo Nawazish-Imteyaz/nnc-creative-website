@@ -18,7 +18,7 @@ npx wrangler secret put SETUP_CODE
 `SETUP_CODE` kam se kam 16 characters ka secret code hai. Ise safe rakho: isi se admin login banta aur reset hota hai.
 
 ## 2. Admin login banana (sirf pehli baar)
-1. `YOUR-WEBSITE/admin` kholo.
+1. https://nnc-creative.nnc-creative.workers.dev/admin kholo.
 2. Setup code, email aur naya password (12+ characters) daalo.
 3. **Save and sign in** dabao.
 

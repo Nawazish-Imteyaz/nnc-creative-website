@@ -4,8 +4,8 @@ Last updated: 2026-12-23
 
 ## Now
 - Working backend built and tested locally: login, uploads, drafts, publish, edit, delete, featured, categories, contact settings, enquiries, backup.
-- NOT yet published on Cloudflare. The user must confirm the account first (see below).
-- GitHub Pages copy (https://nawazish-imteyaz.github.io/nnc-creative-website/) shows the design only; it cannot run the admin panel.
+- LIVE on Cloudflare since 2026-12-23: https://nnc-creative.nnc-creative.workers.dev (admin at /admin), in NNC's own account. `account_id` in `wrangler.jsonc` pins it.
+- The old GitHub Pages address only forwards to the live site.
 
 ## Decisions
 - 2026-12-23: Cloudflare for everything (user's choice). Workers + D1 + KV because their free limits block instead of billing. Supabase removed: it pauses after a week without activity and has no free backups. R2 rejected: it bills past the free amount.
@@ -18,12 +18,11 @@ Last updated: 2026-12-23
 - Restoring from the backup ZIP is manual
 
 ## Next
-1. User confirms the Cloudflare account; create D1 and KV, set `SETUP_CODE`, deploy, test live
-2. Owner creates the admin login and adds the first projects
-3. Update canonical, social preview and structured data URLs to the final address; add a sitemap
-4. High-resolution logo, WhatsApp number, email, About details
-5. Turn off the GitHub Pages copy once Cloudflare is live
+1. Owner creates the admin login and adds the first projects
+2. Owner connects GitHub in Cloudflare (Workers Builds) so pushes deploy automatically; then the repo can go private
+3. High-resolution logo, WhatsApp number, email, About details
+4. If a custom domain is bought, change the address in `public/index.html`, `public/robots.txt`, `public/sitemap.xml` and root `index.html`
 
 ## Tests
 - `npm test`: 6 backend tests
-- Full browser run on 2026-12-23 at phone and desktop size: setup, login, image and video upload, preview, draft, publish, edit, unpublish, delete, enquiry, backup
+- Full browser run on 2026-12-23, locally and on the live site (20 of 20), at phone and desktop size: setup, login, image and video upload, preview, draft, publish, edit, unpublish, delete, enquiry, backup
