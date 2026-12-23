@@ -1,27 +1,29 @@
 # Status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Now
-- Live: https://nawazish-imteyaz.github.io/nnc-creative-website/ (repo `Nawazish-Imteyaz/nnc-creative-website`, branch `main`, public)
-- New design built from the owner's brief. Browser-tested with sample data at 375, 768 and 1366px.
-- Portfolio and admin need Supabase: `public/config.js` still has placeholders. Real login, upload and saving are untested.
+- Working backend built and tested locally: login, uploads, drafts, publish, edit, delete, featured, categories, contact settings, enquiries, backup.
+- NOT yet published on Cloudflare. The user must confirm the account first (see below).
+- GitHub Pages copy (https://nawazish-imteyaz.github.io/nnc-creative-website/) shows the design only; it cannot run the admin panel.
 
 ## Decisions
-- Claude leads development and design.
-- Plain HTML/CSS/JS, no framework.
-- v2 zip merged: bundled Supabase library, stricter database permissions, security policy, safer admin saves.
-- Enquiry form uses WhatsApp, then email, then copy-for-Instagram, depending on `config.js`. It stores nothing.
-- GitHub Pages in "Deploy from a branch" mode publishes the whole repo, including docs. Root `index.html` redirects so the main address works. Setting Pages source to "GitHub Actions" publishes only `public/`; then the redirect can go.
-- GitHub Pages ignores `_headers`, so the security policy is also a meta tag in both pages. Keep them in sync.
-- Free GitHub Pages needs a public repo. Move to Cloudflare Pages before making it private.
+- 2026-12-23: Cloudflare for everything (user's choice). Workers + D1 + KV because their free limits block instead of billing. Supabase removed: it pauses after a week without activity and has no free backups. R2 rejected: it bills past the free amount.
+- One project holds one image or video. Images are resized to 2000px WebP in the browser; videos upload as they are and get an automatic cover.
+- Graphic Design and Video Editing have their own pages and cannot be deleted as categories.
+
+## Limits
+- 50 MB per file, 950 MB in total, 1,000 KV writes a day (a 50 MB video uses 14)
+- D1 can be restored to any point in the last 7 days; images and videos only through the admin's Download backup button
+- Restoring from the backup ZIP is manual
 
 ## Next
-1. Supabase: run `schema.sql`, create admin, fill `config.js`, test login, upload, edit, publish, delete
-2. WhatsApp number and email in `config.js`
-3. High-resolution logo (current one is 175px) and a proper social preview image
-4. First 6-9 real projects, with client permission
-5. Later: custom domain, sitemap, project ordering in admin, stored enquiries
+1. User confirms the Cloudflare account; create D1 and KV, set `SETUP_CODE`, deploy, test live
+2. Owner creates the admin login and adds the first projects
+3. Update canonical, social preview and structured data URLs to the final address; add a sitemap
+4. High-resolution logo, WhatsApp number, email, About details
+5. Turn off the GitHub Pages copy once Cloudflare is live
 
-## Needed from the owner
-Supabase URL and publishable key; WhatsApp number; email; logo file; projects; experience and journey details for About.
+## Tests
+- `npm test`: 6 backend tests
+- Full browser run on 2026-12-23 at phone and desktop size: setup, login, image and video upload, preview, draft, publish, edit, unpublish, delete, enquiry, backup

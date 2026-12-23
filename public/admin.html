@@ -1,41 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; media-src https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b0f">
-  <meta name="robots" content="noindex,nofollow"><title>NNC.CREATIVE — Admin</title>
+  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b0f">
+  <meta name="robots" content="noindex,nofollow"><title>NNC.CREATIVE admin</title>
   <link rel="icon" type="image/jpeg" href="assets/nnc-logo.jpg"><link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="admin-header"><a class="admin-brand" href="index.html"><img src="assets/nnc-logo.jpg" alt="NNC logo"><span>NNC<span>.</span>CREATIVE <small>ADMIN STUDIO</small></span></a><a class="back-link" href="index.html">← Back to website</a></header>
+  <header class="admin-header"><a class="admin-brand" href="./"><img src="assets/nnc-logo.jpg" alt=""><span>NNC<span>.</span>CREATIVE</span></a><a class="back-link" href="./" target="_blank" rel="noopener">View website</a></header>
   <main class="admin-wrap">
-    <section class="login-panel panel" id="loginPanel">
-      <div class="panel-kicker">PRIVATE WORKSPACE</div><h1>Admin <span>access.</span></h1><p class="muted">Sign in with the admin email and password created in your Supabase project.</p>
-      <form id="loginForm" class="admin-form"><label>Email address<input type="email" id="loginEmail" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Your password"></label><button class="admin-button primary" type="submit">Sign in <span>↗</span></button><p class="form-message" id="loginMessage" role="status"></p></form>
-      <p class="tiny-note">Admin accounts are added from Supabase, not from this public page.</p>
+    <p class="muted" id="starting" role="status">Loading…</p>
+
+    <section class="login-panel panel" id="loginPanel" hidden>
+      <h1>Sign in</h1>
+      <form id="loginForm" class="admin-form">
+        <label>Email<input type="email" id="loginEmail" autocomplete="username" required></label>
+        <label>Password<input type="password" id="loginPassword" autocomplete="current-password" required></label>
+        <button class="admin-button primary" type="submit">Sign in</button>
+        <p class="form-message" id="loginMessage" role="status"></p>
+      </form>
+      <button class="text-button" type="button" id="showSetup">Forgot your password?</button>
+    </section>
+
+    <section class="login-panel panel" id="setupPanel" hidden>
+      <h1 id="setupTitle">Create your admin login</h1>
+      <p class="muted">You need the setup code saved in your Cloudflare account.</p>
+      <form id="setupForm" class="admin-form">
+        <label>Setup code<input type="password" id="setupCode" autocomplete="off" required></label>
+        <label>Email<input type="email" id="setupEmail" autocomplete="username" required></label>
+        <label>New password (12 characters or more)<input type="password" id="setupPassword" autocomplete="new-password" minlength="12" required></label>
+        <button class="admin-button primary" type="submit">Save and sign in</button>
+        <p class="form-message" id="setupMessage" role="status"></p>
+      </form>
+      <button class="text-button" type="button" id="showLogin">Back to sign in</button>
     </section>
 
     <section id="dashboard" hidden>
-      <div class="dashboard-heading"><div><div class="panel-kicker">NNC.CREATIVE / CONTROL ROOM</div><h1>Manage your <span>work.</span></h1><p class="muted">Add projects here. Published projects appear on your public portfolio automatically.</p></div><button class="admin-button secondary" id="logoutButton">Sign out ↗</button></div>
-      <div class="dashboard-stats"><div class="stat-panel"><strong id="totalCount">0</strong><span>TOTAL PROJECTS</span></div><div class="stat-panel"><strong id="publishedCount">0</strong><span>PUBLISHED</span></div><div class="stat-panel"><strong id="featuredCount">0</strong><span>FEATURED</span></div></div>
+      <div class="dashboard-heading"><h1>Manage your work</h1><button class="admin-button secondary" id="logoutButton" type="button">Sign out</button></div>
+      <div class="dashboard-stats">
+        <div class="stat-panel"><strong id="publishedCount">0</strong><span>Published</span></div>
+        <div class="stat-panel"><strong id="draftCount">0</strong><span>Drafts</span></div>
+        <div class="stat-panel"><strong id="storageUsed">0 MB</strong><span id="storageTotal">Storage used</span></div>
+      </div>
       <div class="dashboard-grid">
-        <section class="panel editor-panel"><div class="panel-title-row"><div><div class="panel-kicker">PROJECT MANAGER</div><h2 id="editorTitle">Add a project</h2></div><button class="text-button" id="resetFormButton" type="button">Reset form</button></div>
+        <section class="panel" id="editor">
+          <div class="panel-title-row"><h2 id="editorTitle">Add a project</h2><button class="text-button" id="resetButton" type="button">Clear form</button></div>
           <form id="projectForm" class="admin-form">
-            <input type="hidden" id="projectId"><input type="hidden" id="existingMediaPath">
-            <label>Project title<input id="projectTitle" maxlength="120" required placeholder="e.g. EWARA — Solid Perfume Campaign"></label>
-            <div class="form-row"><label>Category<select id="projectCategory"><option value="">Choose category</option></select></label><label>Client / brand<input id="clientName" maxlength="120" placeholder="e.g. EWARA"></label></div>
-            <label>Short description<textarea id="projectDescription" rows="3" maxlength="1200" placeholder="What was the project about?"></textarea></label>
-            <label>Project details<textarea id="projectDetails" rows="4" maxlength="4000" placeholder="Your role, creative direction, tools used, deliverables, outcome..."></textarea></label>
-            <label>Project image or video <span class="optional">(max 50 MB)</span><input type="file" id="projectFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="help-text" id="fileHelp">Images and MP4 / WebM / MOV videos are supported. Choose a new file to replace the current media.</small></label>
-            <div class="checkbox-row"><label class="check-label"><input type="checkbox" id="isFeatured"> Featured project</label><label class="check-label"><input type="checkbox" id="isPublished" checked> Publish on website</label></div>
-            <button class="admin-button primary" id="saveProjectButton" type="submit">Save project <span>↗</span></button><p class="form-message" id="projectMessage" role="status"></p>
+            <label>Image or video<input type="file" id="projectFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="help-text" id="fileHelp"></small></label>
+            <div class="file-preview" id="filePreview" hidden></div>
+            <label>Title<input id="projectTitle" maxlength="120" required></label>
+            <div class="form-row"><label>Category<select id="projectCategory" required></select></label><label>Client or brand (optional)<input id="projectClient" maxlength="120"></label></div>
+            <label>Short description<textarea id="projectDescription" rows="3" maxlength="1200"></textarea></label>
+            <label>Project details (optional)<textarea id="projectDetails" rows="4" maxlength="4000"></textarea></label>
+            <label class="check-label"><input type="checkbox" id="projectFeatured"> Featured: show it larger and first</label>
+            <progress id="uploadProgress" max="1" value="0" hidden></progress>
+            <p class="form-message" id="projectMessage" role="status"></p>
+            <div class="form-actions">
+              <button class="admin-button primary" type="submit" value="publish">Publish</button>
+              <button class="admin-button secondary" type="submit" value="draft">Save as draft</button>
+              <button class="admin-button secondary" type="button" id="previewButton">Preview</button>
+            </div>
           </form>
         </section>
-        <section class="panel category-panel"><div class="panel-kicker">ORGANISE YOUR WORK</div><h2>Categories</h2><form id="categoryForm" class="category-form"><input id="newCategoryName" maxlength="50" required placeholder="New category name"><button class="admin-button secondary" type="submit">Add</button></form><div id="categoryList" class="category-list"></div><p class="help-text">Deleting a category keeps its projects; those projects become uncategorised.</p></section>
+        <div class="side-panels">
+          <section class="panel"><h2>Contact buttons</h2>
+            <form id="settingsForm" class="admin-form">
+              <label>WhatsApp number with country code<input id="settingWhatsapp" inputmode="tel" placeholder="919876543210"></label>
+              <label>Public email<input id="settingEmail" type="email"></label>
+              <button class="admin-button secondary" type="submit">Save contact details</button>
+            </form>
+          </section>
+          <section class="panel"><h2>Categories</h2>
+            <form id="categoryForm" class="category-form"><input id="newCategory" maxlength="50" required aria-label="New category name" placeholder="New category"><button class="admin-button secondary" type="submit">Add</button></form>
+            <div id="categoryList" class="category-list"></div>
+          </section>
+          <section class="panel"><h2>Backup</h2><p class="help-text">Download every project, enquiry, image and video as one ZIP file.</p><button class="admin-button secondary" id="backupButton" type="button">Download backup</button></section>
+        </div>
       </div>
-      <section class="panel projects-panel"><div class="panel-title-row"><div><div class="panel-kicker">YOUR CONTENT</div><h2>All projects</h2></div><button class="text-button" id="refreshButton" type="button">↻ Refresh</button></div><div id="adminProjectList" class="admin-project-list"><p class="muted">Loading projects...</p></div></section>
+      <section class="panel projects-panel"><h2>All projects</h2><div id="projectList" class="admin-project-list"></div></section>
+      <section class="panel projects-panel"><h2>Enquiries</h2><div id="enquiryList" class="admin-project-list"></div></section>
     </section>
-    <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+    <div class="admin-toast" id="adminToast" role="status"></div>
   </main>
-  <script src="vendor/supabase.js"></script><script src="config.js"></script><script type="module" src="admin.js"></script>
+  <dialog class="preview-dialog" id="previewDialog" aria-label="Project preview"><button class="admin-button secondary" id="previewClose" type="button">Close preview</button><div id="previewContent"></div></dialog>
+  <script type="module" src="admin.js"></script>
 </body>
 </html>

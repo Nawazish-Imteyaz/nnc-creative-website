@@ -1,3 +1,4 @@
+@font-face{font-family:Archivo;src:url(assets/fonts/archivo.woff2) format('woff2');font-weight:400 800;font-stretch:100% 125%;font-display:swap}
 :root{
   --bg:#07080b;--panel:#101319;--panel-2:#171b23;--text:#f5f6f8;--muted:#a9b1bd;--line:#262c36;
   --orange:#ff8a32;--pink:#f0449b;--violet:#8b5cf6;--cyan:#38d5ea;
@@ -89,6 +90,14 @@ h3{font-size:22px;line-height:1.2}
 .grid-note{grid-column:1/-1;color:var(--muted)}
 .empty-state{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:clamp(28px,5vw,64px);border-radius:10px;background:var(--panel)}
 .empty-state p{color:var(--muted);margin-top:8px;max-width:50ch}
+
+.work-links{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:28px}
+.work-links a{padding:8px 0;font-weight:650;text-underline-offset:6px;text-decoration-color:var(--orange)}
+.category-page{padding-top:clamp(48px,7vw,104px)}
+.category-page h1{font-size:clamp(44px,8vw,120px);letter-spacing:-.05em}
+.category-intro p{margin:20px 0 32px;color:var(--muted);font-size:20px;max-width:46ch}
+.category-count{margin:56px 0 20px;color:var(--muted)}
+.trap{position:absolute;left:-9999px}
 
 .cases{border-top:1px solid var(--line);padding-block:var(--space)}
 .case-list{margin:40px 0 var(--space)}

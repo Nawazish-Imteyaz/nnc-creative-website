@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; media-src https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07080b">
   <title>NNC.CREATIVE | Design, video, web and AI studio in Lucknow</title>
@@ -14,9 +14,7 @@
   <meta property="og:description" content="Graphic design, video, websites, AI and marketing for brands and startups.">
   <meta property="og:image" content="https://nawazish-imteyaz.github.io/nnc-creative-website/assets/nnc-logo.jpg">
   <link rel="icon" type="image/jpeg" href="assets/nnc-logo.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -96,6 +94,7 @@
 
     <section class="portfolio wrap" id="portfolio">
       <div class="section-head" data-reveal><h2>Selected work</h2><p id="projectCount" role="status"></p></div>
+      <p class="work-links"><a href="graphic-design">Graphic design work</a> <a href="video-editing">Video editing work</a></p>
       <div class="filter-list" id="categoryFilters" role="group" aria-label="Filter projects by category" hidden></div>
       <div class="project-grid" id="projectGrid"><p class="grid-note">Loading projects…</p></div>
       <noscript><p>Please turn on JavaScript to see projects, or visit <a href="https://www.instagram.com/nnc.creative/">Instagram</a>.</p></noscript>
@@ -121,16 +120,18 @@
         <h2>Tell us what you're <span class="spectrum">making.</span></h2>
         <p>A few lines are enough. Share what you need and when you need it.</p>
         <ul class="contact-links">
-          <li><a href="https://www.instagram.com/nnc.creative/" data-instagram target="_blank" rel="noopener noreferrer">Instagram <span>@nnc.creative</span></a></li>
+          <li><a href="https://www.instagram.com/nnc.creative/" target="_blank" rel="noopener noreferrer">Instagram <span>@nnc.creative</span></a></li>
           <li id="whatsappItem" hidden><a id="whatsappLink" target="_blank" rel="noopener noreferrer">WhatsApp <span>Chat now</span></a></li>
           <li id="emailItem" hidden><a id="emailLink">Email <span id="emailText"></span></a></li>
         </ul>
       </div>
       <form class="enquiry" id="enquiryForm">
         <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+        <label>Phone or email<input name="contact" maxlength="120" required></label>
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <label>Service<select name="service" id="serviceSelect" required><option value="">Choose a service</option></select></label>
         <label>About your project<textarea name="message" rows="5" maxlength="1000" required></textarea></label>
-        <button class="button button-primary" id="enquirySubmit" type="submit">Prepare message</button>
+        <button class="button button-primary" id="enquirySubmit" type="submit">Copy message for Instagram</button>
         <div class="enquiry-result" id="enquiryResult" role="status"></div>
       </form>
     </section>
@@ -138,11 +139,11 @@
 
   <footer class="site-footer wrap">
     <span>© <span id="year">2026</span> NNC.CREATIVE, Lucknow, India</span>
-    <span><a href="https://www.instagram.com/nnc.creative/" data-instagram target="_blank" rel="noopener noreferrer">Instagram</a> <a href="admin.html" rel="nofollow">Admin</a></span>
+    <span><a href="https://www.instagram.com/nnc.creative/" target="_blank" rel="noopener noreferrer">Instagram</a> <a href="admin.html" rel="nofollow">Admin</a></span>
   </footer>
 
   <a class="whatsapp-float" id="whatsappFloat" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
   <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle"><button class="dialog-close" id="dialogClose" type="button">Close</button><div id="dialogContent"></div></dialog>
-  <script src="vendor/supabase.js" defer></script><script src="config.js" defer></script><script type="module" src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

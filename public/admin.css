@@ -10,3 +10,22 @@
 .category-chip button{min-width:28px;min-height:28px;font-size:18px}
 .admin-form input:not([type=checkbox]),.admin-form select,.admin-form textarea,.category-form input{font-size:16px}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.side-panels{display:grid;gap:18px}
+.side-panels .admin-form,.side-panels .help-text{margin-top:14px}
+.admin-form small.help-text{font-weight:400}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px}
+.form-actions .primary{flex:1 1 160px}
+.admin-button{min-height:46px;font-size:15px}
+.admin-form label{font-size:14px}
+.form-message{font-size:14px}
+.file-preview img,.file-preview video{display:block;max-width:100%;max-height:260px;border-radius:6px;background:#000}
+progress{width:100%;height:10px;accent-color:var(--orange)}
+.preview-dialog{width:min(860px,calc(100% - 20px));max-height:94dvh;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+.preview-dialog::backdrop{background:rgba(3,4,6,.85)}
+.preview-dialog img,.preview-dialog video{display:block;width:100%;max-height:60vh;object-fit:contain;background:#000;margin:14px 0}
+.preview-dialog p,.enquiry p{white-space:pre-line;overflow-wrap:anywhere}
+.enquiry{border-top:1px solid var(--line);padding:16px 0;font-size:15px}
+.enquiry p{margin:6px 0 12px;color:#c5ccd6}
+.enquiry .row-actions{justify-content:flex-start}
+@media(max-width:800px){.dashboard-heading{flex-direction:row;align-items:center}}
+#logoutButton{white-space:nowrap}

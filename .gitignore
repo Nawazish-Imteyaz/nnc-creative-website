@@ -5,4 +5,6 @@
 Thumbs.db
 node_modules/
 .wrangler/
+.dev.vars*
+backups/
 .claude/settings.local.json

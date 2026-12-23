@@ -35,3 +35,10 @@ Confident, clear, friendly. Short sentences. Describe what the client gets; avoi
 - Fast, SEO-friendly, secure, scalable
 - Zero budget: no paid service or upgrade without the owner's approval
 - Owner keeps full source, admin, database and hosting access
+
+## Updated brief (2026-12-23)
+- Highest priority: a working admin panel. Upload from a phone, add title and description, press Publish, and it appears on the site.
+- Separate Graphic Design and Video Editing pages; click to expand images; video player with controls; preview before publishing.
+- First content: 2-3 graphic designs and 2-3 video samples.
+- Hosting on "the server provided by Nawaz Bhai": the user chose Cloudflare.
+- Setup and backup instructions are required.
